@@ -52,7 +52,7 @@
 
   /* ----- layout ----- */
   const page = document.body.dataset.page || '';
-  const nav = [['index.html', 'Home', 'home'], ['products.html', 'All Products', 'products'], ['categories.html', 'Categories', 'categories'], ['products.html?type=B2B', 'B2B Wholesale', 'b2b'], ['products.html?type=C2C', 'Pakistan C2C', 'c2c'], ['advertising.html', 'Advertise', 'advertising']];
+  const nav = [['index.html', 'Home', 'home'], ['products.html', 'All Products', 'products'], ['categories.html', 'Categories', 'categories'], ['products.html?type=B2B', 'B2B Wholesale', 'b2b'], ['products.html?type=C2C', 'Pakistan C2C', 'c2c'], ['advertising.html', 'Advertise', 'advertising'], ['contact-us.html', 'Contact Us', 'contact']];
   const header = `<div class="topbar">🌍 Global B2B wholesale + 🇵🇰 Pakistan C2C marketplace — <b>${esc(CFG.slogan)}</b></div>
   <header class="site"><div class="wrap hd"><button class="burger" id="burger" aria-label="Menu">☰</button><a class="logo" href="index.html">M<span>SUKASHA</span></a>
   <form class="search" id="sform" autocomplete="off" role="search"><input id="sq" type="search" placeholder="Search products, categories, sellers…" aria-label="Search"><button type="submit">Search</button><div class="sugg hide" id="sugg"></div></form>
@@ -63,7 +63,7 @@
   const footer = `<footer class="site"><div class="wrap"><div class="cols"><div><div class="logo" style="color:#fff">M<span>SUKASHA</span></div><p style="margin-top:10px">${esc(CFG.slogan)}. Global wholesale and Pakistan-wide consumer marketplace.</p><p style="margin-top:8px">info@msukasha.com<br>WhatsApp: +92 331 3730953</p></div>
   <div><h4>Marketplace</h4><a href="products.html">All Products</a><a href="products.html?type=B2B">B2B Wholesale</a><a href="products.html?type=C2C">Pakistan C2C</a><a href="categories.html">Categories</a></div>
   <div><h4>Sellers</h4><a href="register.html?role=seller">Become a Seller</a><a href="seller-dashboard.html">Seller Dashboard</a><a href="advertising.html">Advertise a Product</a></div>
-  <div><h4>Account</h4><a href="login.html">Login</a><a href="register.html">Register</a><a href="customer-dashboard.html">My Dashboard</a><a href="cart.html">Cart</a></div></div>
+  <div><h4>Account</h4><a href="login.html">Login</a><a href="register.html">Register</a><a href="customer-dashboard.html">My Dashboard</a><a href="cart.html">Cart</a><a href="contact-us.html">Contact Us</a></div></div>
   <div class="copy"><span>© ${new Date().getFullYear()} MSUKASHA SMC-PRIVATE LIMITED. All rights reserved.</span><span>Islamabad, Pakistan</span></div></div></footer>`;
   document.body.insertAdjacentHTML('afterbegin', header); document.body.insertAdjacentHTML('beforeend', footer);
   U.badges();
