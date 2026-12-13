@@ -153,13 +153,13 @@
     const type = p.type === 'B2B' ? 'B2B' : 'C2C';
     const x = { id: uid('p'), sellerId: me.id, category: p.category, type, title: p.title, price: +p.price, currency: type === 'B2B' ? (p.currency || 'USD') : 'PKR', location: p.location || me.location || '', stock: +p.stock || 1, description: p.description || '', images: [ph(p.title, cat.hue, 0), ph(p.title, cat.hue, 1), ph(p.title, cat.hue, 2)], specs: p.specs || {}, rating: 0, reviews: 0, popularity: 0, status: 'pending', created: nowISO() };
     if (type === 'B2B') { x.moq = +p.moq || 1; x.tiers = p.tiers && p.tiers.length ? p.tiers : [{ min: x.moq, price: x.price }]; }
-    db.products.push(x); notify(db, 'u_admin', `New product awaiting approval: ${x.title}`, 'admin-dashboard.html#products'); save(db); return decorate(db, x);
+    db.products.push(x); notify(db, 'u_admin', `New product awaiting approval: ${x.title}`, 'pages/admin-dashboard.html#products'); save(db); return decorate(db, x);
   };
   H['products.pending'] = (db, p, me) => { need(me, 'admin'); return db.products.filter((x) => x.status === 'pending' || x.status === 'suspended').map((x) => decorate(db, x)); };
   H['products.review'] = (db, p, me) => {
     need(me, 'admin'); const x = db.products.find((y) => y.id === p.id); if (!x) fail('Not found', 404);
     x.status = { approve: 'approved', reject: 'rejected', suspend: 'suspended' }[p.decision]; if (!x.status) fail('Bad decision');
-    notify(db, x.sellerId, `Your product "${x.title}" was ${x.status}.${p.reason ? ' Reason: ' + p.reason : ''}`, 'seller-dashboard.html#products');
+    notify(db, x.sellerId, `Your product "${x.title}" was ${x.status}.${p.reason ? ' Reason: ' + p.reason : ''}`, 'pages/seller-dashboard.html#products');
     if (x.status === 'suspended') db.ads.filter((a) => a.productId === x.id && a.status === 'active').forEach((a) => { a.status = 'suspended'; });
     save(db); return x;
   };
@@ -177,7 +177,7 @@
     const inq = { id: uid('inq'), productId: prod.id, productName: prod.title, productImage: prod.images[0], sellerId: seller.id, sellerName: seller.storeName || seller.name, customerId: me.id, customerName: me.name, customerContact: { email: me.email, phone: me.phone }, type: p.type || 'General question', quantity: p.quantity || null, adId, status: 'open', createdAt: nowISO(), updatedAt: nowISO(), unreadSeller: 1, unreadCustomer: 0 };
     db.inquiries.unshift(inq);
     db.messages.push({ id: uid('m'), inquiryId: inq.id, from: me.id, fromRole: 'customer', text: p.message.trim(), at: nowISO() });
-    notify(db, seller.id, `New inquiry about "${prod.title}" from ${me.name}`, 'seller-dashboard.html#inquiries');
+    notify(db, seller.id, `New inquiry about "${prod.title}" from ${me.name}`, 'pages/seller-dashboard.html#inquiries');
     save(db); return inq;
   };
   const visibleInq = (db, me) => db.inquiries.filter((i) => (me.role === 'seller' ? i.sellerId === me.id : i.customerId === me.id));
@@ -193,8 +193,8 @@
     if (!p.text || !p.text.trim()) fail('Write a message first.');
     db.messages.push({ id: uid('m'), inquiryId: i.id, from: me.id, fromRole: me.role, text: p.text.trim(), at: nowISO() });
     i.updatedAt = nowISO();
-    if (me.role === 'seller') { i.unreadCustomer++; if (i.status === 'open') i.status = 'replied'; notify(db, i.customerId, `${i.sellerName} replied about "${i.productName}"`, 'customer-dashboard.html#inquiries'); }
-    else { i.unreadSeller++; if (i.status === 'replied') i.status = 'open'; notify(db, i.sellerId, `${i.customerName} sent a message about "${i.productName}"`, 'seller-dashboard.html#inquiries'); }
+    if (me.role === 'seller') { i.unreadCustomer++; if (i.status === 'open') i.status = 'replied'; notify(db, i.customerId, `${i.sellerName} replied about "${i.productName}"`, 'pages/customer-dashboard.html#inquiries'); }
+    else { i.unreadSeller++; if (i.status === 'replied') i.status = 'open'; notify(db, i.sellerId, `${i.customerName} sent a message about "${i.productName}"`, 'pages/seller-dashboard.html#inquiries'); }
     save(db); return { ok: true };
   };
   H['inquiries.status'] = (db, p, me) => {
@@ -232,8 +232,8 @@
     if (p.decision === 'approve') {
       if (!pay || pay.status !== 'success') fail('Payment has not been verified as successful.');
       a.status = 'active'; a.startsAt = nowISO(); a.endsAt = new Date(Date.now() + a.days * DAY).toISOString();
-      notify(db, a.sellerId, `Your ad for "${a.productTitle}" is now live until ${a.endsAt.slice(0, 10)}.`, 'seller-dashboard.html#advertising');
-    } else if (p.decision === 'reject') { a.status = 'rejected'; a.reason = p.reason || ''; notify(db, a.sellerId, `Your ad for "${a.productTitle}" was rejected. ${a.reason}`, 'seller-dashboard.html#advertising'); }
+      notify(db, a.sellerId, `Your ad for "${a.productTitle}" is now live until ${a.endsAt.slice(0, 10)}.`, 'pages/seller-dashboard.html#advertising');
+    } else if (p.decision === 'reject') { a.status = 'rejected'; a.reason = p.reason || ''; notify(db, a.sellerId, `Your ad for "${a.productTitle}" was rejected. ${a.reason}`, 'pages/seller-dashboard.html#advertising'); }
     else fail('Bad decision');
     save(db); return a;
   };
@@ -262,7 +262,7 @@
       const pay = { id: uid('pay'), kind: 'order', market, currency: cur, amount: total, orderId: o.id, productId: items[0].productId, sellerId, customerId: me.id, method: p.method, reference: '', status: 'unpaid', txnId: (market === 'PK' ? 'PKTX-' : 'INTX-') + Math.random().toString(36).slice(2, 9).toUpperCase(), createdAt: nowISO(), history: [] };
       if (p.method === 'cod') { pay.status = 'pending'; o.status = 'processing'; pay.history.push({ at: nowISO(), note: 'COD — payment due on delivery' }); }
       o.paymentId = pay.id; db.orders.unshift(o); db.payments.unshift(pay); orders.push(o);
-      notify(db, sellerId, `New order ${o.no} from ${me.name}`, 'seller-dashboard.html#orders');
+      notify(db, sellerId, `New order ${o.no} from ${me.name}`, 'pages/seller-dashboard.html#orders');
     });
     save(db); return { orders, payments: orders.map((o) => db.payments.find((x) => x.id === o.paymentId)) };
   };
@@ -272,7 +272,7 @@
     const pay = db.payments.find((x) => x.id === o.paymentId);
     if (o.status !== 'processing') fail('Order must be paid / confirmed (or COD) before delivery.');
     o.status = 'delivered'; if (pay.method === 'cod' && pay.status === 'pending') { pay.status = 'success'; pay.history.push({ at: nowISO(), note: 'COD collected on delivery (seller confirmed)' }); }
-    notify(db, o.customerId, `Order ${o.no} was marked delivered.`, 'customer-dashboard.html#orders'); save(db); return o;
+    notify(db, o.customerId, `Order ${o.no} was marked delivered.`, 'pages/customer-dashboard.html#orders'); save(db); return o;
   };
   H['orders.cancel'] = (db, p, me) => {
     need(me, 'customer', 'seller', 'admin'); const o = db.orders.find((x) => x.id === p.id); if (!o || (me.role !== 'admin' && o.customerId !== me.id && o.sellerId !== me.id)) fail('Order not found', 404);
@@ -288,7 +288,7 @@
     if (!p.reference || p.reference.trim().length < 4) fail('Enter the transfer / transaction reference from your bank or wallet.');
     pay.reference = p.reference.trim(); pay.status = 'pending'; pay.history.push({ at: nowISO(), note: 'Reference submitted — awaiting verification' });
     const ad = pay.adId && db.ads.find((a) => a.id === pay.adId); if (ad) ad.status = 'awaiting_verification';
-    notify(db, 'u_admin', `Payment ${pay.txnId} needs verification`, 'admin-dashboard.html#payments'); save(db); return pay;
+    notify(db, 'u_admin', `Payment ${pay.txnId} needs verification`, 'pages/admin-dashboard.html#payments'); save(db); return pay;
   };
   H['payments.setMethod'] = (db, p, me) => { need(me); const pay = db.payments.find((x) => x.id === p.id && x.customerId === me.id); if (!pay) fail('Payment not found', 404); if (pay.status !== 'unpaid') fail('Already submitted'); if (!(pay.market === 'PK' ? ['bank', 'jazzcash', 'easypaisa'] : ['card', 'wire']).includes(p.method)) fail('Method not available for this market.'); pay.method = p.method; save(db); return pay; };
   H['payments.gatewayStart'] = (db, p, me) => {
@@ -303,8 +303,8 @@
   };
   function applyPayment(db, pay, status, note) {
     pay.status = status; pay.history.push({ at: nowISO(), note: note + ' → ' + status });
-    if (pay.orderId) { const o = db.orders.find((x) => x.id === pay.orderId); if (o && status === 'success') { o.status = 'processing'; o.items.forEach((it) => { const pr = db.products.find((x) => x.id === it.productId); if (pr) pr.stock = Math.max(0, pr.stock - it.qty); }); notify(db, o.sellerId, `Order ${o.no} is paid — prepare to ship.`, 'seller-dashboard.html#orders'); notify(db, o.customerId, `Payment received for order ${o.no}.`, 'customer-dashboard.html#payments'); } if (o && status === 'failed') o.status = 'awaiting_payment'; }
-    if (pay.adId) { const a = db.ads.find((x) => x.id === pay.adId); if (a && a.status !== 'active') { a.status = status === 'success' ? 'pending_approval' : 'awaiting_payment'; if (status === 'success') notify(db, 'u_admin', `Ad "${a.productTitle}" is paid and waiting for approval.`, 'admin-dashboard.html#ads'); } }
+    if (pay.orderId) { const o = db.orders.find((x) => x.id === pay.orderId); if (o && status === 'success') { o.status = 'processing'; o.items.forEach((it) => { const pr = db.products.find((x) => x.id === it.productId); if (pr) pr.stock = Math.max(0, pr.stock - it.qty); }); notify(db, o.sellerId, `Order ${o.no} is paid — prepare to ship.`, 'pages/seller-dashboard.html#orders'); notify(db, o.customerId, `Payment received for order ${o.no}.`, 'pages/customer-dashboard.html#payments'); } if (o && status === 'failed') o.status = 'awaiting_payment'; }
+    if (pay.adId) { const a = db.ads.find((x) => x.id === pay.adId); if (a && a.status !== 'active') { a.status = status === 'success' ? 'pending_approval' : 'awaiting_payment'; if (status === 'success') notify(db, 'u_admin', `Ad "${a.productTitle}" is paid and waiting for approval.`, 'pages/admin-dashboard.html#ads'); } }
   }
   H['payments.confirm'] = (db, p, me) => { need(me, 'admin'); const pay = db.payments.find((x) => x.id === p.id); if (!pay) fail('Not found', 404); if (pay.status !== 'pending') fail('Only pending payments can be confirmed.'); if (!pay.reference && pay.method !== 'cod' && pay.method !== 'card') fail('No reference to verify.'); if (pay.method === 'cod') fail('COD is confirmed by the seller on delivery.'); if (pay.method === 'card') fail('Card payments are confirmed by the gateway, not manually.'); applyPayment(db, pay, 'success', 'Verified by admin against ' + (p.proof || 'bank/wallet statement')); save(db); return pay; };
   H['payments.fail'] = (db, p, me) => { need(me, 'admin'); const pay = db.payments.find((x) => x.id === p.id); if (!pay) fail('Not found', 404); if (pay.status !== 'pending') fail('Only pending payments can be rejected.'); applyPayment(db, pay, 'failed', p.reason || 'Not found in statement'); pay.status = 'unpaid'; pay.reference = ''; pay.history.push({ at: nowISO(), note: 'Reset so customer can resubmit' }); save(db); return pay; };
@@ -315,7 +315,7 @@
   };
 
   /* reports & admin */
-  H['reports.create'] = (db, p, me) => { need(me); if (!p.targetId || !p.reason) fail('Reason required.'); db.reports.unshift({ id: uid('rep'), targetType: p.targetType || 'product', targetId: p.targetId, reason: p.reason, by: me.id, status: 'open', at: nowISO() }); notify(db, 'u_admin', 'New report received', 'admin-dashboard.html#reports'); save(db); return { ok: true }; };
+  H['reports.create'] = (db, p, me) => { need(me); if (!p.targetId || !p.reason) fail('Reason required.'); db.reports.unshift({ id: uid('rep'), targetType: p.targetType || 'product', targetId: p.targetId, reason: p.reason, by: me.id, status: 'open', at: nowISO() }); notify(db, 'u_admin', 'New report received', 'pages/admin-dashboard.html#reports'); save(db); return { ok: true }; };
   H['reports.list'] = (db, p, me) => { need(me, 'admin'); return db.reports.map((r) => Object.assign({}, r, { target: r.targetType === 'ad' ? db.ads.find((a) => a.id === r.targetId) : db.products.find((x) => x.id === r.targetId) })); };
   H['reports.resolve'] = (db, p, me) => { need(me, 'admin'); const r = db.reports.find((x) => x.id === p.id); if (!r) fail('Not found', 404); r.status = p.action === 'suspend' ? 'actioned' : 'dismissed'; if (p.action === 'suspend') { if (r.targetType === 'ad') { const a = db.ads.find((x) => x.id === r.targetId); if (a) a.status = 'suspended'; } else H['products.review'](db, { id: r.targetId, decision: 'suspend', reason: 'Policy report' }, me); } save(db); return r; };
   H['admin.stats'] = (db, p, me) => {

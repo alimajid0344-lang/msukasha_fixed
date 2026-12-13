@@ -7,7 +7,7 @@ window.Inq = (function () {
   async function open(productId, opts) {
     opts = opts || {};
     await U.ready;
-    if (!U.me) { U.toast('Please log in to send an inquiry.'); setTimeout(() => (location.href = 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search)), 700); return; }
+    if (!U.me) { U.toast('Please log in to send an inquiry.'); setTimeout(() => (location.href = 'pages/login.html?next=' + encodeURIComponent(location.pathname + location.search)), 700); return; }
     if (U.me.role === 'admin') { U.toast('Admin accounts cannot send product inquiries.', 'bad'); return; }
     let p; try { p = await API.call('products.get', { id: productId }); } catch (e) { U.toast(e.message, 'bad'); return; }
     const b2b = p.type === 'B2B';
@@ -46,7 +46,7 @@ window.Inq = (function () {
       try {
         const i = await API.call('inquiries.get', { id: cur }); el.querySelectorAll('.ii').forEach((n) => { n.classList.toggle('on', n.dataset.id === cur); if (n.dataset.id === cur) { n.classList.remove('unread'); const u = n.querySelector('.u'); if (u) u.remove(); } });
         const who = role === 'seller' ? i.customerName : i.sellerName;
-        c.innerHTML = `<div class="ch"><div class="flex"><img src="${i.productImage}" style="width:54px;height:46px;object-fit:cover;border-radius:8px" alt=""><div><a href="product-details.html?id=${esc(i.productId)}"><b>${esc(i.productName)}</b></a><br><small class="muted">${role === 'seller' ? 'Customer' : 'Seller'}: ${esc(who)} · ${esc(i.type)}${i.quantity ? ' · Qty ' + i.quantity : ''}${i.adId ? ' · via advertisement' : ''}</small></div><span class="sp"></span>${U.pill(i.status)}</div>
+        c.innerHTML = `<div class="ch"><div class="flex"><img src="${i.productImage}" style="width:54px;height:46px;object-fit:cover;border-radius:8px" alt=""><div><a href="pages/product-details.html?id=${esc(i.productId)}"><b>${esc(i.productName)}</b></a><br><small class="muted">${role === 'seller' ? 'Customer' : 'Seller'}: ${esc(who)} · ${esc(i.type)}${i.quantity ? ' · Qty ' + i.quantity : ''}${i.adId ? ' · via advertisement' : ''}</small></div><span class="sp"></span>${U.pill(i.status)}</div>
         ${role === 'seller' ? `<small class="muted">Contact: ${esc(i.customerContact.email || '')} ${esc(i.customerContact.phone || '')}</small>` : ''}
         <div class="flex mt" style="margin-top:8px">${i.status !== 'closed' ? '<button class="btn sm ghost" id="cl">Close inquiry</button>' : role === 'seller' ? '<button class="btn sm ghost" id="ro">Reopen</button>' : ''}${role === 'customer' ? '<button class="btn sm ghost" id="rp">Report</button>' : ''}</div></div>
         <div class="msgs" id="msgs">${i.messages.map((m) => `<div class="m ${m.fromRole === role ? 'me' : ''}">${esc(m.text)}<small>${m.fromRole === 'seller' ? 'Seller' : 'Customer'} · ${U.date(m.at)}</small></div>`).join('')}</div>
