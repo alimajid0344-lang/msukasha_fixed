@@ -52,6 +52,7 @@
 
   /* ----- layout ----- */
   const page = document.body.dataset.page || '';
+  const sellerOnlyPage = ['seller-dash', 'login', 'register', 'reset-password', 'set-password'].includes(page);
   const nav = [['index.html', 'Home', 'home'], ['pages/products.html', 'All Products', 'products'], ['pages/categories.html', 'Categories', 'categories'], ['pages/products.html?type=B2B', 'B2B Wholesale', 'b2b'], ['pages/products.html?type=C2C', 'Pakistan C2C', 'c2c'], ['pages/advertising.html', 'Advertise', 'advertising'], ['pages/contact.html', 'Contact Us', 'contact']];
   const header = `<div class="topbar">🌍 Global B2B wholesale + 🇵🇰 Pakistan C2C marketplace — <b>${esc(CFG.slogan)}</b></div>
   <header class="site"><div class="wrap hd"><button class="burger" id="burger" aria-label="Menu">☰</button><a class="logo" href="index.html">M<span>SUKASHA</span></a>
@@ -65,11 +66,15 @@
   <div><h4>Sellers</h4><a href="pages/register.html?role=seller">Become a Seller</a><a href="pages/seller-dashboard.html">Seller Dashboard</a><a href="pages/advertising.html">Advertise a Product</a></div>
   <div><h4>Account</h4><a href="pages/login.html">Login</a><a href="pages/register.html">Register</a><a href="pages/customer-dashboard.html">My Dashboard</a><a href="pages/cart.html">Cart</a><a href="pages/contact.html">Contact Us</a></div></div>
   <div class="copy"><span>© ${new Date().getFullYear()} MSUKASHA SMC-PRIVATE LIMITED. All rights reserved.</span><span>Islamabad, Pakistan</span></div></div></footer>`;
-  document.body.insertAdjacentHTML('afterbegin', header); document.body.insertAdjacentHTML('beforeend', footer);
+  if (!sellerOnlyPage) {
+    document.body.insertAdjacentHTML('afterbegin', header);
+    document.body.insertAdjacentHTML('beforeend', footer);
+  }
   U.badges();
 
   function renderAcct() {
     const m = $('#acctMenu'), l = $('#acctLbl');
+    if (!m || !l) return;
     if (U.me) { l.textContent = U.me.name.split(' ')[0]; m.innerHTML = `<a href="${U.home(U.me)}">My Dashboard</a><a href="${U.home(U.me)}#notifications">Notifications <span class="pill" id="nBell"></span></a><button id="lo">Log out</button>`; $('#lo').onclick = () => { API.logout(); U.me = null; location.href = 'index.html'; }; U.call('notifications.list').then((n) => { const c = n.filter((x) => !x.read).length; const b = $('#nBell'); if (b) b.textContent = c ? c + ' new' : ''; }).catch(() => {}); }
     else { l.textContent = 'Login'; m.innerHTML = '<a href="pages/login.html">Login</a><a href="pages/register.html">Register</a><a href="pages/register.html?role=seller">Register as Seller</a>'; }
   }
@@ -77,18 +82,24 @@
   U.ready = (async () => { if (API.session.get()) { try { U.me = (await API.call('auth.me')).user; } catch (e) { API.session.clear(); } } renderAcct(); })();
 
   /* ----- events ----- */
-  $('#burger').onclick = () => $('#mnav').classList.toggle('open');
-  $('#acctBtn').onclick = (e) => { e.stopPropagation(); $('#acct').classList.toggle('open'); };
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#acct')) $('#acct').classList.remove('open'); if (!e.target.closest('.search')) $('#sugg').classList.add('hide');
-    const wl = e.target.closest('[data-wl]'); if (wl) { e.preventDefault(); const on = U.wl.toggle(wl.dataset.wl); wl.classList.toggle('on', on); wl.textContent = on ? '♥' : '♡'; }
-    const inq = e.target.closest('[data-inq]'); if (inq) { e.preventDefault(); Inq.open(inq.dataset.inq, { adId: inq.dataset.ad }); }
-    const ac = e.target.closest('[data-adclick]'); if (ac) API.call('ads.click', { id: ac.dataset.adclick }).catch(() => {});
-  });
-  $('#sform').onsubmit = (e) => { e.preventDefault(); location.href = 'pages/products.html?q=' + encodeURIComponent($('#sq').value.trim()); };
-  let tm; $('#sq').addEventListener('input', (e) => {
-    clearTimeout(tm); const v = e.target.value.trim(), box = $('#sugg'); if (v.length < 2) { box.classList.add('hide'); return; }
-    tm = setTimeout(async () => { try { const r = await API.call('products.list', { q: v, perPage: 6 }); box.classList.remove('hide'); box.innerHTML = r.items.length ? r.items.map((p) => `<a href="pages/product-details.html?id=${esc(p.id)}"><img src="${p.images[0]}" alt=""><span>${esc(p.title)}<small>${U.price(p)} · ${esc(p.type)}</small></span></a>`).join('') + `<a href="pages/products.html?q=${encodeURIComponent(v)}"><b>See all results for “${esc(v)}”</b></a>` : '<div class="state" style="border:0;padding:16px">No matching products</div>'; } catch (er) {} }, 250);
-  });
-  if (CFG.mode === 'demo') { const t = $('.topbar'); t.insertAdjacentHTML('beforeend', ' · <a href="#" id="demoInfo" style="text-decoration:underline">Demo mode</a>'); $('#demoInfo').onclick = (e) => { e.preventDefault(); U.modal('Demo mode', `<p>The site is running on a built-in browser database so every flow can be tested before connecting your backend.</p><div class="note info"><b>Demo logins</b><br>Admin: admin@msukasha.com / admin123<br>Seller: seller1@demo.com / seller123<br>Customer: customer@demo.com / customer123<br>Intl buyer: buyer@demo.com / buyer123</div><p>Switch <code>mode</code> to <code>'live'</code> in js/config.js to use your real API.</p><button class="btn ghost mt" id="rs">Reset demo data</button>`, (b) => { b.querySelector('#rs').onclick = () => { API.resetDemo(); U.cart.set([]); location.reload(); }; }); }; }
+  if (!sellerOnlyPage) {
+    $('#burger').onclick = () => $('#mnav').classList.toggle('open');
+    $('#acctBtn').onclick = (e) => { e.stopPropagation(); $('#acct').classList.toggle('open'); };
+  }
+  if (!sellerOnlyPage) {
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#acct')) $('#acct').classList.remove('open'); if (!e.target.closest('.search')) $('#sugg').classList.add('hide');
+      const wl = e.target.closest('[data-wl]'); if (wl) { e.preventDefault(); const on = U.wl.toggle(wl.dataset.wl); wl.classList.toggle('on', on); wl.textContent = on ? '♥' : '♡'; }
+      const inq = e.target.closest('[data-inq]'); if (inq) { e.preventDefault(); Inq.open(inq.dataset.inq, { adId: inq.dataset.ad }); }
+      const ac = e.target.closest('[data-adclick]'); if (ac) API.call('ads.click', { id: ac.dataset.adclick }).catch(() => {});
+    });
+  }
+  if (!sellerOnlyPage) {
+    $('#sform').onsubmit = (e) => { e.preventDefault(); location.href = 'pages/products.html?q=' + encodeURIComponent($('#sq').value.trim()); };
+    let tm; $('#sq').addEventListener('input', (e) => {
+      clearTimeout(tm); const v = e.target.value.trim(), box = $('#sugg'); if (v.length < 2) { box.classList.add('hide'); return; }
+      tm = setTimeout(async () => { try { const r = await API.call('products.list', { q: v, perPage: 6 }); box.classList.remove('hide'); box.innerHTML = r.items.length ? r.items.map((p) => `<a href="pages/product-details.html?id=${esc(p.id)}"><img src="${p.images[0]}" alt=""><span>${esc(p.title)}<small>${U.price(p)} · ${esc(p.type)}</small></span></a>`).join('') + `<a href="pages/products.html?q=${encodeURIComponent(v)}"><b>See all results for “${v}”</b></a>` : '<div class="state" style="border:0;padding:16px">No matching products</div>'; } catch (er) {} }, 250);
+    });
+    if (CFG.mode === 'demo') { const t = $('.topbar'); t.insertAdjacentHTML('beforeend', ' · <a href="#" id="demoInfo" style="text-decoration:underline">Demo mode</a>'); $('#demoInfo').onclick = (e) => { e.preventDefault(); U.modal('Demo mode', `<p>The site is running on a built-in browser database so every flow can be tested before connecting your backend.</p><div class="note info"><b>Demo logins</b><br>Admin: admin@msukasha.com / admin123<br>Seller: seller1@demo.com / seller123<br>Customer: customer@demo.com / customer123<br>Intl buyer: buyer@demo.com / buyer123</div><p>Switch <code>mode</code> to <code>'live'</code> in js/config.js to use your real API.</p><button class="btn ghost mt" id="rs">Reset demo data</button>`, (b) => { b.querySelector('#rs').onclick = () => { API.resetDemo(); U.cart.set([]); location.reload(); }; }); }; }
+  }
 })();

@@ -220,7 +220,7 @@
 
   /* ---------- AUTH ---------- */
   function authPage() {
-    const app = $('#app'), reg = page === 'register', next = U.qs('next'), role0 = U.qs('role') === 'seller' ? 'seller' : 'customer';
+    const app = $('#app'), reg = page === 'register', next = U.qs('next'), role0 = 'seller';
     const artLogin = `<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="48" fill="#087f82"/><rect x="52" y="61" width="56" height="44" rx="7" fill="#fff"/><circle cx="80" cy="76" r="10" fill="#fff"/><path d="M62 104c3-14 32-14 36 0" fill="#087f82"/><circle cx="49" cy="112" r="5" fill="#ef4d55"/></svg>`;
     const artRegister = `<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="48" fill="#087f82"/><rect x="53" y="59" width="54" height="48" rx="7" fill="#fff"/><circle cx="80" cy="78" r="11" fill="#f3b71b"/><circle cx="80" cy="75" r="5" fill="#087f82"/><circle cx="49" cy="112" r="5" fill="#ef4d55"/></svg>`;
     app.innerHTML = `<div class="wrap"><div class="authbox ${reg ? 'auth-register' : ''}">
