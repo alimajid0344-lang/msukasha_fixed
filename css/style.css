@@ -324,3 +324,71 @@ body[data-page="seller-dash"] #app{min-height:100vh}
   .portal-main .seller-table-tools .sp{display:none}
   .portal-main .seller-table-tools select{flex:1}
 }
+
+/* MSUKASHA dashboard palette and overview */
+:root{--seller-bg:#f4f6fa}
+:root{--orange:#ff6600;--orange-d:#e55a00;--navy:#172337}
+.b3{background:linear-gradient(135deg,#ff6600,#ff9a4d)}
+.panel.teal{background:linear-gradient(135deg,#172337,#26364e)}
+body[data-page="seller-dash"]{background:#f4f6fa}
+.portal-header{height:64px;border-bottom:1px solid #edf0f4}
+.portal-layout{grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 64px)}
+.portal-side{background:#172337;top:64px;height:calc(100vh - 64px);padding:20px 12px}
+.portal-brand{color:#172337}.portal-mark{background:linear-gradient(135deg,#ff6600,#ff7a24);border-radius:9px}
+.portal-side button.on{background:#ff6600;color:#fff!important;box-shadow:none}
+.portal-side button:hover{background:#26364e}
+.portal-eyebrow,.portal-help a{color:#ff6600}
+.portal-main{max-width:none;padding:24px 28px 40px}
+.portal-heading{margin-bottom:18px}.portal-heading h1{font-size:22px}
+.portal-live{border:0;background:#fff6ef;color:#a74d18}
+.portal-main .btn,.seller-welcome .btn,.seller-promo button,.seller-growth .btn{background:#ff6600;border-color:#ff6600;color:#fff}
+.portal-main .btn:hover,.seller-welcome .btn:hover,.seller-promo button:hover,.seller-growth .btn:hover{background:#e55a00}
+.portal-main .btn.ghost{background:#fff;color:#ff6600;border-color:#ffd4b8}
+
+.seller-welcome{min-height:178px;border-radius:12px;padding:24px 30px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative;color:#fff;background:linear-gradient(110deg,#172a45 0%,#1b2f50 62%,#ff6600 62%,#ff7d2e 100%)}
+.seller-welcome:after{content:"";position:absolute;width:260px;height:260px;right:-90px;bottom:-150px;border:35px solid rgba(255,255,255,.12);border-radius:50%}
+.seller-welcome h2{color:#fff;font-size:25px;margin-bottom:3px}.seller-welcome h2 span{color:#ff9a61}
+.seller-welcome p{font-size:16px;font-weight:800;margin-bottom:3px}.seller-welcome small{display:block;color:#dfe5ef;margin-bottom:14px}
+.seller-welcome .btn{position:relative;z-index:2;padding:9px 16px;font-size:13px}
+.seller-welcome-art{width:250px;align-self:stretch;display:flex;align-items:flex-end;justify-content:flex-end;gap:2px;padding-right:20px;position:relative;z-index:2}
+.seller-welcome-art .bag{width:48px;height:58px;border-radius:5px 5px 8px 8px;display:flex;align-items:flex-end;justify-content:center;font-size:18px;padding-bottom:6px;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+.bag-orange{background:#f5a623;color:#a94a09}.bag-yellow{background:#ffd34e;color:#b47b11}.bag-red{background:#ef7c64;color:#a93f2e}.seller-welcome-art .cart{font-size:66px;margin-left:-12px;margin-bottom:-5px}
+
+.seller-overview-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.seller-overview-stats .stat{min-height:112px;border:0;box-shadow:none!important;padding:18px 20px}
+.seller-overview-stats .stat:nth-child(1){background:#fff0e7!important}.seller-overview-stats .stat:nth-child(2){background:#ecf7ff!important}.seller-overview-stats .stat:nth-child(3){background:#ecfbf2!important}.seller-overview-stats .stat:nth-child(4){background:#f3efff!important}
+.seller-overview-stats .stat b{font-size:20px}.seller-overview-stats .stat span{color:#252b32;font-size:13px;font-weight:700}
+
+.seller-grid2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.75fr);gap:16px;margin-bottom:16px}
+.seller-grid2>.card{height:260px;margin:0}
+.card-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.card-title-row h3{margin:0}.card-title-row select{border:0;background:#fff;color:#687286;font-size:12px}.card-title-row a{color:#ff6600;font-size:12px;font-weight:700}
+.seller-line-chart{height:195px;position:relative}.seller-chart-grid{position:absolute;inset:20px 0 18px;background:repeating-linear-gradient(to bottom,#edf0f3 0,#edf0f3 1px,transparent 1px,transparent 36px)}
+.seller-line-bars{position:absolute;inset:20px 8px 18px;display:flex;align-items:flex-end;justify-content:space-around}
+.seller-line-bars span{width:8%;height:var(--h);background:linear-gradient(180deg,#ff8a38,#ff6600);border-radius:6px 6px 0 0;clip-path:none;position:relative}
+.seller-status-card .seller-chart-row{min-height:190px;gap:22px}.seller-status-card .pie-chart{width:150px;height:150px;display:grid;place-items:center;background:conic-gradient(#ff6600 0 28%,#36c5f0 28% 50%,#5ecb9a 50% 66%,#ffc43d 66% 82%,#8063dc 82% 100%)}
+.pie-chart:after{inset:42px}.pie-chart b{position:relative;z-index:2;text-align:center;font-size:17px}.pie-chart small{display:block;color:#697386;font-size:9px}
+.seller-status-card .legend span{font-size:11px}
+
+.seller-grid3{display:grid;grid-template-columns:.8fr 1.15fr .72fr;gap:16px;margin-bottom:16px}
+.seller-grid3>.card,.seller-promo{height:228px;margin:0}
+.seller-country-card .country-list div{padding:10px 4px}.seller-country-card .country-list span{color:#687286}
+.seller-revenue-card .bar-chart{height:172px;padding:12px 8px 0;gap:5px}.seller-revenue-card .bar-chart span{max-width:28px}
+.seller-promo{border-radius:12px;padding:22px;color:#fff;background:linear-gradient(135deg,#ff6600,#ff7d22);position:relative;overflow:hidden}.seller-promo h3{color:#fff;font-size:20px;line-height:1.15}.seller-promo p{margin:10px 0 14px;font-size:12px}.seller-promo button{border:0;border-radius:20px;background:#fff!important;color:#c94f00!important;padding:7px 10px;font-size:11px;font-weight:800}.seller-promo>span{position:absolute;right:-3px;bottom:-8px;font-size:72px;transform:rotate(-18deg)}
+
+.seller-recent-card{margin-bottom:16px;padding:18px}.seller-recent-card .tblwrap{margin-top:10px}.seller-recent-card table.t th{background:#f7f8fa}
+.seller-bottom-grid{display:grid;grid-template-columns:1.55fr .75fr;gap:16px}
+.seller-growth,.seller-actions{min-height:140px;margin:0}.seller-growth{display:flex;align-items:center;justify-content:space-between}.seller-growth>div{display:flex;align-items:center;gap:14px}.seller-growth-icon{font-size:48px}.seller-growth h3{font-size:17px;margin-bottom:4px}.seller-growth p{font-size:12px;color:#697386;margin-bottom:10px}.growth-bars{color:#ff6600;font-size:38px;letter-spacing:-4px;transform:rotate(-24deg)}
+.seller-actions h3{font-size:15px;margin-bottom:14px}.seller-actions>div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.seller-actions button{border:0;background:transparent;text-align:center;color:#313a49;font-size:11px;font-weight:700}.seller-actions button span{width:48px;height:48px;border-radius:10px;background:#f3f6f8;display:grid;place-items:center;margin:0 auto 7px;font-size:20px}
+
+@media(max-width:1023px){.seller-overview-stats{grid-template-columns:repeat(2,1fr)}.seller-grid2{grid-template-columns:1fr}.seller-grid2>.card{height:auto}.seller-status-card .seller-chart-row{min-height:220px}.seller-grid3{grid-template-columns:1fr 1fr}.seller-promo{grid-column:1/-1}.seller-bottom-grid{grid-template-columns:1fr}.seller-welcome{background:linear-gradient(110deg,#172a45 0%,#172a45 72%,#ff6600 72%,#ff7d2e 100%)}}
+@media(max-width:767px){
+  .portal-layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .portal-side{position:relative;top:auto;width:100%;height:auto;min-height:52px;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:6px 8px}
+  .portal-side button{height:40px;min-height:40px}
+  .portal-main{padding:16px 10px 28px}
+  .seller-welcome{padding:20px;min-height:190px}.seller-welcome-art{display:none}.seller-welcome h2{font-size:20px}.seller-welcome p{font-size:14px}
+  .seller-overview-stats{grid-template-columns:1fr 1fr;gap:8px}.seller-overview-stats .stat{min-height:90px;padding:12px}.seller-overview-stats .stat b{font-size:16px}
+  .seller-grid2{gap:10px}.seller-status-card .pie-chart{width:120px;height:120px}.seller-status-card .legend{min-width:130px}
+  .seller-grid3{grid-template-columns:1fr}.seller-grid3>.card,.seller-promo{height:auto}.seller-promo{min-height:210px}.seller-revenue-card .bar-chart{height:180px}
+  .seller-actions>div{grid-template-columns:repeat(2,1fr)}.growth-bars{display:none}
+}
