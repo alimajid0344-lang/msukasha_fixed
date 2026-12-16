@@ -4,9 +4,9 @@
  * Adjust ENDPOINTS to match your REAL Express routes. Names not present in your backend are
  * listed in BACKEND_NEEDS.md. NEVER put secrets / gateway keys in this file. */
 window.MSUKASHA_CONFIG = {
-  mode: 'demo',
-  apiBase: '/api',
-  siteName: 'MSUKASHA',
+  API_BASE: "http://localhost:5000/api",
+  BRAND: "MSUKASHA"}:
+  siteName: 'SELLERMSUKASHA',
   slogan: 'Buy & Sell Easily on MSUKASHA',
   defaultUsdToPkr: 280,
   endpoints: {
