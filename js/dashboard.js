@@ -8,18 +8,90 @@
   async function shell(roles, title, tabs) {
     const me = await U.guard(roles); if (!me) return; const app = $('#app'); let cur = (location.hash || '').slice(1); if (!tabs.find((t) => t[0] === cur)) cur = tabs[0][0];
     const sellerPortal = page === 'seller-dash';
+    const navOrder = ['overview', 'products', 'drafts', 'stock', 'new-request', 'reviews', 'categories', 'attributes', 'tags', 'brands', 'inventory', 'orders', 'returns', 'abandoned', 'transactions', 'payments', 'inquiries', 'conversations', 'advertising', 'notifications'];
+    const navGroups = { overview: 'Dashboard', products: 'Product management', drafts: 'Product management', stock: 'Product management', 'new-request': 'Product management', reviews: 'Product management', categories: 'Categories & attributes', attributes: 'Categories & attributes', tags: 'Categories & attributes', brands: 'Categories & attributes', inventory: 'Inventory', orders: 'Order management', returns: 'Order management', abandoned: 'Order management', transactions: 'Finance', payments: 'Finance', inquiries: 'Communications', conversations: 'Communications', advertising: 'Marketing', notifications: 'Workspace' };
+    const navTabs = tabs.slice().sort((a, b) => navOrder.indexOf(a[0]) - navOrder.indexOf(b[0]));
+    let lastGroup = '';
+    const sellerNav = navTabs.map((t) => {
+      const group = navGroups[t[0]] || 'Workspace';
+      const heading = group === lastGroup ? '' : `<div class="portal-nav-label">${esc(group)}</div>`;
+      lastGroup = group;
+      return `${heading}<button data-t="${t[0]}" aria-label="${esc(t[1])}" title="${esc(t[1])}">${t[1]}<span class="n hide" id="n_${t[0]}"></span></button>`;
+    }).join('');
     app.innerHTML = sellerPortal
-      ? `<div class="seller-portal"><header class="portal-header"><a class="portal-brand" href="pages/seller-dashboard.html"><span class="portal-mark">M</span><span>MSUKASHA<small>SELLER CENTER</small></span></a><div class="portal-market"><i></i>B2B WHOLESALE PORTAL</div><div class="portal-account"><span><b>${esc(me.storeName || me.name)}</b><small>Seller account</small></span><button class="btn sm ghost" id="portalLogout">Log out</button></div></header><div class="portal-layout"><aside class="side portal-side" id="side"><div class="portal-nav-label">WORKSPACE</div>${tabs.map((t) => `<button data-t="${t[0]}">${t[1]}<span class="n hide" id="n_${t[0]}"></span></button>`).join('')}<div class="portal-help"><span>SELLER SUPPORT</span><b>Need a hand?</b><small>Contact our wholesale support team.</small><a href="pages/contact.html">Get support →</a></div></aside><main class="portal-main"><div class="portal-heading"><div><span class="portal-eyebrow">B2B SELLER WORKSPACE</span><h1 id="portalTitle">${title}</h1><p id="portalSubtitle">Manage your wholesale business from one place.</p></div><span class="portal-live"><i></i>Account active</span></div><div id="pane"></div></main></div></div>`
+      ? `<div class="seller-portal"><header class="portal-header"><a class="portal-brand" href="pages/seller-dashboard.html"><span class="portal-mark">M</span><span>MSUKASHA<small>SELLER CENTER</small></span></a><div class="portal-market"><i></i>B2B WHOLESALE PORTAL</div><div class="portal-search"><input type="search" aria-label="Search workspace" placeholder="Search..."></div><div class="portal-account"><span><b>${esc(me.storeName || me.name)}</b><small>Seller account</small></span><button class="btn sm ghost" id="portalLogout">Log out</button></div></header><div class="portal-layout"><aside class="side portal-side" id="side">${sellerNav}<div class="portal-help"><span>SELLER SUPPORT</span><b>Need a hand?</b><small>Contact our wholesale support team.</small><a href="pages/contact.html">Get support →</a></div></aside><main class="portal-main"><div class="portal-heading"><div><span class="portal-eyebrow">B2B SELLER WORKSPACE</span><h1 id="portalTitle">${title}</h1><p id="portalSubtitle">Manage your wholesale business from one place.</p></div><span class="portal-live"><i></i>Account active</span></div><div id="pane"></div></main></div></div>`
       : `<div class="wrap"><div class="dash"><aside class="side" id="side">${tabs.map((t) => `<button data-t="${t[0]}">${t[1]}<span class="n hide" id="n_${t[0]}"></span></button>`).join('')}</aside><main id="pane"></main></div></div>`;
-    const go = async (k, arg) => { cur = k; history.replaceState(null, '', '#' + k); $$('#side button').forEach((b) => b.classList.toggle('on', b.dataset.t === k)); const pane = $('#pane'); if (sellerPortal) { const tab = tabs.find((t) => t[0] === k); $('#portalTitle').textContent = tab[1]; $('#portalSubtitle').textContent = ({ overview: 'Your wholesale business at a glance.', products: 'Manage your B2B catalog, pricing, and stock.', orders: 'Track and fulfill orders from your business buyers.', inquiries: 'Respond to buyer requests and product questions.', conversations: 'Continue discussions with your wholesale buyers.', advertising: 'Promote your approved wholesale listings.', payments: 'Review your B2B transaction records.', notifications: 'Stay up to date with your seller activity.' })[k] || 'Manage your wholesale business from one place.'; } U.loading(pane); try { await tabs.find((t) => t[0] === k)[2](pane, me, go, arg); } catch (e) { U.error(pane, e, () => go(k)); } };
-    $('#side').onclick = (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.t); }; window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== cur && tabs.find((t) => t[0] === h)) go(h); });
-    if (sellerPortal) $('#portalLogout').onclick = () => { API.logout(); U.me = null; location.href = 'index.html'; };
+    const go = async (k, arg) => {
+      cur = k;
+      history.replaceState(null, '', '#' + k);
+      $$('#side button').forEach((b) => b.classList.toggle('on', b.dataset.t === k));
+      const pane = $('#pane');
+      if (sellerPortal) {
+        const tab = tabs.find((t) => t[0] === k);
+        $('#portalTitle').textContent = tab[1];
+        $('#portalSubtitle').textContent = ({ overview: 'Your wholesale business at a glance.', products: 'Manage your B2B catalog, pricing, and stock.', orders: 'Track and fulfill orders from your business buyers.', inquiries: 'Respond to buyer requests and product questions.', conversations: 'Continue discussions with your wholesale buyers.', advertising: 'Promote your approved wholesale listings.', payments: 'Review your B2B transaction records.', notifications: 'Stay up to date with your seller activity.' })[k] || 'Manage your wholesale business from one place.';
+      }
+      U.loading(pane);
+      try { await tabs.find((t) => t[0] === k)[2](pane, me, go, arg); } catch (e) { U.error(pane, e, () => go(k)); }
+    };
+    $('#side').onclick = (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.t); };
+    window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== cur && tabs.find((t) => t[0] === h)) go(h); });
+    if (sellerPortal) {
+      $('#portalLogout').onclick = () => { API.logout(); U.me = null; location.href = 'index.html'; };
+      $('.portal-search input').addEventListener('input', (event) => {
+        const localSearch = $('.seller-list-search', $('#pane'));
+        if (localSearch) {
+          localSearch.value = event.target.value;
+          localSearch.dispatchEvent(new Event('input', { bubbles: true }));
+        } else {
+          const query = event.target.value.trim().toLowerCase();
+          $$('.tblwrap tbody tr', $('#pane')).forEach((row) => {
+            if (!row.querySelector('th')) row.hidden = !row.textContent.toLowerCase().includes(query);
+          });
+        }
+      });
+    }
     go(cur); const badge = (k, n) => { const e = $('#n_' + k); if (e) { e.textContent = n; e.classList.toggle('hide', !n); } }; return { badge, go, me };
   }
   const notifTab = async (el) => { const l = await API.call('notifications.list'); el.innerHTML = `<div class="flex"><h3 style="font-size:20px">Notifications</h3><span class="sp"></span><button class="btn sm ghost" id="mk">Mark all read</button></div><div class="mt">${l.length ? l.map((n) => `<div class="card" style="padding:12px 16px;margin-bottom:8px;${n.read ? '' : 'border-left:4px solid var(--orange)'}"><a href="${esc(n.link || '#')}">${esc(n.text)}</a><br><small class="muted">${U.date(n.at)}</small></div>`).join('') : '<div class="state"><h3>No notifications</h3></div>'}</div>`; $('#mk').onclick = async () => { await API.call('notifications.read'); U.toast('Marked as read', 'ok'); notifTab(el); }; };
   const inquiryTab = (role) => async (el, me, go) => { const l = await API.call('inquiries.list'); el.innerHTML = `<h3 style="font-size:20px;margin-bottom:12px">Product inquiries</h3>` + tbl(['Product', role === 'seller' ? 'Customer' : 'Seller', 'Type', 'Status', 'Date', 'Unread', ''], l.map((i) => [`<div class="flex"><img src="${i.productImage}" style="width:44px;height:38px;object-fit:cover;border-radius:6px" alt=""><a href="pages/product-details.html?id=${esc(i.productId)}">${esc(i.productName)}</a></div>`, esc(role === 'seller' ? i.customerName : i.sellerName), esc(i.type) + (i.adId ? ' <span class="pill">ad</span>' : ''), U.pill(i.status), U.day(i.createdAt), (role === 'seller' ? i.unreadSeller : i.unreadCustomer) || '—', `<button class="btn sm" data-o="${esc(i.id)}">Open conversation</button>`]), 'No inquiries yet'); $$('[data-o]', el).forEach((b) => (b.onclick = () => go('conversations', b.dataset.o))); };
   const convTab = (role, badge) => (el, me, go, sel) => Inq.mountInbox(el, role, (n) => badge(n), sel);
   const orderCols = (role) => ['Order', 'Market', role === 'seller' ? 'Customer' : 'Items', 'Total', 'Status', 'Payment', 'Date', ''];
+  const sellerTitle = (el, title, action = '') => { el.innerHTML = `<div class="seller-page-head"><h1>${esc(title)}</h1>${action}</div>`; };
+  const sellerToolbar = (title, placeholder, filters = '') => `<div class="seller-page-head"><h1>${esc(title)}</h1></div><div class="seller-table-tools"><input class="seller-list-search" type="search" placeholder="${esc(placeholder || 'Search...')}" aria-label="Search ${esc(title)}"><span class="sp"></span>${filters}<button class="btn sm seller-export" type="button">Export</button></div>`;
+  const sellerSearch = (el) => {
+    const input = $('.seller-list-search', el);
+    if (!input) return;
+    const categoryFilter = $('.seller-category-filter', el);
+    const statusFilter = $('.seller-status-filter', el);
+    const stockFilter = $('.seller-stock-filter', el);
+    const paymentFilter = $('.seller-payment-filter', el);
+    const updateRows = () => {
+      const query = input.value.trim().toLowerCase();
+      $$('.tblwrap tbody tr', el).forEach((row) => {
+        if (row.querySelector('th')) return;
+        const categoryMatches = !categoryFilter?.value || row.cells[2]?.textContent.trim() === categoryFilter.value;
+        const statusMatches = !statusFilter?.value || row.cells[5]?.textContent.trim().toLowerCase() === statusFilter.value.toLowerCase();
+        const stock = parseFloat(row.cells[2]?.textContent) || 0;
+        const stockMatches = !stockFilter?.value || (stockFilter.value === 'low' ? stock < 10 : stock > 0);
+        const paymentMatches = !paymentFilter?.value || row.cells[4]?.textContent.trim().toLowerCase() === paymentFilter.value;
+        row.hidden = !row.textContent.toLowerCase().includes(query) || !categoryMatches || !statusMatches || !stockMatches || !paymentMatches;
+      });
+    };
+    input.addEventListener('input', updateRows);
+    [categoryFilter, statusFilter, stockFilter, paymentFilter].filter(Boolean).forEach((filter) => filter.addEventListener('change', updateRows));
+    const exportButton = $('.seller-export', el);
+    if (exportButton) exportButton.onclick = () => {
+      const table = $('.tblwrap table', el);
+      if (!table) return;
+      const csv = [...table.rows].map((row) => [...row.cells].map((cell) => `"${cell.textContent.trim().replaceAll('"', '""')}"`).join(',')).join('\n');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      link.download = `${(el.querySelector('h1')?.textContent || 'seller-data').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 0);
+    };
+  };
 
   /* ---------- CUSTOMER ---------- */
   async function customer() {
@@ -35,7 +107,7 @@
     ]; S = await shell(['customer', 'seller'], 'Customer', tabs);
   }
 
-  function paymentsTab(seller) { return async (el) => { const l = await API.call('payments.list'); const st = await API.call('settings.get'); const groups = [['Pakistan order payments (PKR)', (p) => p.kind === 'order' && p.market === 'PK'], ['International order payments', (p) => p.kind === 'order' && p.market === 'INTL'], ['Advertising payments', (p) => p.kind === 'ad'], ['Refunds', (p) => p.kind === 'refund']];
+  function paymentsTab(seller, market) { return async (el) => { const l = await API.call('payments.list', market ? { market } : {}); const st = await API.call('settings.get'); const groups = [['Pakistan order payments (PKR)', (p) => p.kind === 'order' && p.market === 'PK'], ['International order payments', (p) => p.kind === 'order' && p.market === 'INTL'], ['Advertising payments', (p) => p.kind === 'ad'], ['Refunds', (p) => p.kind === 'refund']];
     el.innerHTML = `<h3 style="font-size:20px;margin-bottom:12px">Payment records</h3>` + groups.map(([t, fn]) => { const r = l.filter(fn); return r.length ? `<h4 style="margin:16px 0 8px">${t}</h4>` + tbl(['Txn ID', 'Amount', 'Method', 'Reference', 'Status', 'Date', ''], r.map((p) => [esc(p.txnId), API.money(p.amount, p.currency), esc(p.method || '—'), esc(p.reference || '—'), U.pill(p.status), U.day(p.createdAt), `${p.status === 'unpaid' && p.customerId === U.me.id ? `<button class="btn sm" data-pay="${esc(p.id)}">Pay now</button> ` : ''}<button class="btn sm ghost" data-rc="${esc(p.id)}">Receipt</button>`])) : ''; }).join('') || '<div class="state"><h3>No payments yet</h3></div>';
     if (!l.length) el.innerHTML = '<div class="state"><h3>No payments yet</h3></div>';
     $$('[data-rc]', el).forEach((b) => (b.onclick = () => Pay.receipt(l.find((x) => x.id === b.dataset.rc)))); $$('[data-pay]', el).forEach((b) => (b.onclick = () => { const p = l.find((x) => x.id === b.dataset.pay); U.modal('Complete payment', '<div id="pp"></div>', (bx, close) => Pay.pane($('#pp', bx), p, st, () => { close(); location.reload(); })); })); }; }
@@ -45,14 +117,83 @@
     let S;
     const productForm = (el, go) => { API.call('categories.list').then((cats) => { U.modal('Submit a B2B wholesale product for approval', `<form id="pf" novalidate><div class="row2"><div class="field"><label>Sales channel</label><div class="portal-channel"><b>B2B wholesale</b><span>International · USD</span></div></div><div class="field"><label>Category</label><select name="category">${cats.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div></div><div class="field"><label>Product title</label><input name="title" required></div><div class="row2"><div class="field"><label>Unit price (USD)</label><input name="price" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Available stock</label><input name="stock" type="number" min="1" value="10" required></div></div><div class="row2"><div class="field"><label>Minimum order quantity (MOQ)</label><input name="moq" type="number" min="1" value="100" required></div><div class="field"><label>Bulk pricing tiers (qty:price)</label><input name="tiers" placeholder="100:6.5, 500:5.9"></div></div><div class="field"><label>Warehouse / dispatch location</label><input name="location" required></div><div class="field"><label>Product description</label><textarea name="description" rows="3" required></textarea></div><div class="field"><label>Specifications (one “Name: value” per line)</label><textarea name="specs" rows="3"></textarea></div><div class="note info">New wholesale listings are reviewed before they appear in the B2B marketplace.</div><button class="btn block" type="submit">Submit wholesale listing</button></form>`, (b, close) => { const f = $('#pf', b); f.onsubmit = async (e) => { e.preventDefault(); if (!U.validate(f)) return; const specs = {}; f.specs.value.split('\n').forEach((l) => { const [k, ...v] = l.split(':'); if (k && v.length) specs[k.trim()] = v.join(':').trim(); }); const tiers = f.tiers.value.split(',').map((t) => t.split(':').map(Number)).filter((t) => t[0] > 0 && t[1] > 0).map((t) => ({ min: t[0], price: t[1] })); await U.busy($('button', f), async () => { try { await API.call('products.create', { type: 'B2B', category: f.category.value, title: f.title.value, price: +f.price.value, stock: +f.stock.value, moq: +f.moq.value, tiers, location: f.location.value, description: f.description.value, specs }); close(); U.toast('Submitted. Waiting for admin approval.', 'ok'); go('products'); } catch (er) { U.toast(er.message, 'bad'); } }); }; }); }); };
     const tabs = [
-      ['overview', 'Store & statistics', async (el, me) => { const [pr, o, i, ads, pay] = await Promise.all([API.call('products.mine'), API.call('orders.list'), API.call('inquiries.list'), API.call('ads.mine'), API.call('payments.list', { kind: 'order' })]); const paid = pay.filter((p) => p.status === 'success'), sum = (c) => paid.filter((p) => p.currency === c).reduce((s, p) => s + p.amount, 0);
-        el.innerHTML = `<div class="stats">${stat(pr.filter((p) => p.type === 'B2B').length, 'Wholesale products')}${stat(pr.filter((p) => p.type === 'B2B' && p.status === 'approved').length, 'Approved listings')}${stat(o.length, 'Orders')}${stat(i.length, 'Buyer inquiries')}${stat(ads.filter((a) => a.status === 'active').length, 'Active campaigns')}${stat(API.money(sum('USD'), 'USD'), 'Wholesale sales')}</div><div class="card"><h3>Business profile</h3><table class="t"><tr><th>Store</th><td>${esc(me.storeName || me.name)}</td></tr><tr><th>Owner</th><td>${esc(me.name)}</td></tr><tr><th>Contact</th><td>${esc(me.email)} ${esc(me.phone || '')}</td></tr><tr><th>Location</th><td>${esc(me.location || '—')}</td></tr></table></div>`; }],
-      ['products', 'Wholesale catalog', async (el, me, go) => { const pr = (await API.call('products.mine')).filter((p) => p.type === 'B2B'); el.innerHTML = `<div class="flex" style="margin-bottom:12px"><h3 style="font-size:20px">Wholesale catalog</h3><span class="sp"></span><button class="btn" id="np">+ Add wholesale product</button></div>` + tbl(['Product', 'Channel', 'Unit price', 'Stock', 'Listing status', ''], pr.map((p) => [`<div class="flex"><img src="${p.images[0]}" style="width:44px;height:38px;object-fit:cover;border-radius:6px" alt="">${esc(p.title)}</div>`, 'B2B wholesale', U.price(p), p.stock, U.pill(p.status), p.status === 'approved' ? `<a class="btn sm ghost" href="pages/product-details.html?id=${esc(p.id)}">View</a> <a class="btn sm" href="pages/advertising.html">Advertise</a>` : '']), 'No wholesale listings yet'); $('#np').onclick = () => productForm(el, go); }],
-      ['orders', 'Orders', async (el) => { const o = await API.call('orders.list'); el.innerHTML = '<h3 style="font-size:20px;margin-bottom:12px">Orders</h3>' + tbl(orderCols('seller'), o.map((x) => [esc(x.no), x.market, esc(x.customerName) + '<br><small class="muted">' + esc(x.address.city) + '</small>', API.money(x.total, x.currency), U.pill(x.status), U.pill(x.payment.status) + '<br><small>' + esc(x.payment.method) + '</small>', U.day(x.createdAt), x.status === 'processing' ? `<button class="btn sm ok" data-d="${esc(x.id)}">Mark delivered</button>` : x.status === 'awaiting_payment' ? '<small class="muted">Waiting for verified payment</small>' : '']), 'No orders yet'); $$('[data-d]', el).forEach((b) => (b.onclick = async () => { try { await API.call('orders.deliver', { id: b.dataset.d }); U.toast('Marked delivered', 'ok'); S.go('orders'); } catch (e) { U.toast(e.message, 'bad'); } })); }],
+      ['overview', 'Dashboard', async (el, me, go) => { const [allProducts, allOrders, i, ads, allPayments] = await Promise.all([API.call('products.mine'), API.call('orders.list'), API.call('inquiries.list'), API.call('ads.mine'), API.call('payments.list', { kind: 'order' })]); const pr = allProducts.filter((product) => product.type === 'B2B'), o = allOrders.filter((order) => order.market === 'INTL'), pay = allPayments.filter((payment) => payment.market === 'INTL'), paid = pay.filter((p) => p.status === 'success'), sum = (c) => paid.filter((p) => p.currency === c).reduce((s, p) => s + p.amount, 0);
+        const customers = new Set(o.map((order) => order.customerId).filter(Boolean)).size;
+        const refunds = pay.filter((payment) => ['refund_requested', 'refunded'].includes(payment.refundStatus) || payment.status === 'refunded').length;
+        const stockProducts = pr.filter((product) => Number(product.stock) > 0);
+        const statusColors = { processing: '#36c5f0', shipped: '#8fd3ef', delivered: '#f6c85f', cancelled: '#f28d8d', refunded: '#72b8a6' };
+        const statusCounts = Object.keys(statusColors).map((status) => [status, o.filter((order) => order.status === status).length]);
+        const statusTotal = statusCounts.reduce((total, [, count]) => total + count, 0);
+        let statusOffset = 0;
+        const statusGradient = statusTotal ? statusCounts.map(([status, count]) => { const start = statusOffset; statusOffset += count / statusTotal * 100; return `${statusColors[status]} ${start}% ${statusOffset}%`; }).join(',') : '#edf1f3 0 100%';
+        el.innerHTML = `<div class="stats">${stat(API.money(sum('USD'), 'USD'), 'Wholesale Sales')}${stat(o.length, 'B2B Orders')}${stat(customers, 'Business Buyers')}${stat(refunds, 'Refund Requests')}${stat(stockProducts.length, 'Stock Products')}${stat(pr.filter((p) => p.status === 'pending').length, 'Pending Approval')}${stat(pay.filter((p) => p.status === 'failed').length, 'Payment Failures')}${stat(ads.filter((ad) => ad.status === 'active').length, 'Active Campaigns')}</div>
+        <div class="seller-grid2"><div class="card"><h3>Order Status</h3><div class="seller-chart-row"><div class="pie-chart" style="background:conic-gradient(${statusGradient})"></div><div class="legend">${statusCounts.map(([status, count]) => `<span><i style="background:${statusColors[status]}"></i>${esc(status[0].toUpperCase() + status.slice(1))}<b>${count}</b></span>`).join('')}</div></div></div><div class="card"><h3>Wholesale listings</h3><div class="country-list"><div><b>Approved listings</b><span>${pr.filter((product) => product.status === 'approved').length}</span></div><div><b>Pending approval</b><span>${pr.filter((product) => product.status === 'pending').length}</span></div><div><b>Low stock</b><span>${stockProducts.filter((product) => Number(product.stock) < 10).length}</span></div><div><b>Active campaigns</b><span>${ads.filter((ad) => ad.status === 'active').length}</span></div></div></div></div>
+        <div class="card"><h3>Stock by product</h3><div class="bar-chart">${stockProducts.slice(0,12).map((product, index) => `<span title="${esc(product.title)}: ${Number(product.stock) || 0} in stock" style="--h:${Math.max(8, Math.min(100, Number(product.stock) / Math.max(1, ...stockProducts.map((item) => Number(item.stock) || 0)) * 100))}%;--c:${index%2?'#087f82':'#f6c85f'}"></span>`).join('') || '<span class="muted">No stock data</span>'}</div></div>
+        <div class="card"><h3>Recent Orders</h3>${tbl(['Order ID','Customer','Order Date','Items','Total','Status','Action'],o.slice(0,5).map((x)=>[esc(x.no),esc(x.customerName),U.day(x.createdAt),x.items.map(i=>esc(i.title)).join(', '),API.money(x.total,x.currency),U.pill(x.status),'<button class="btn sm ghost" data-view-orders>View orders</button>']) ,'No recent orders')}</div>
+        <div class="card"><h3>Stock Update</h3>${tbl(['Product','Category','Current Stock','Status','Vendor','Action'],pr.slice(0,5).map((p)=>[esc(p.title),esc(p.categoryName||p.category||'General'),p.stock,p.stock<5?'<span class="pill bad">Low Stock</span>':U.pill(p.status),esc(me.storeName||me.name),'<button class="btn sm ghost" data-view-inventory>View inventory</button>']),'No products to update')}</div>`;
+        $$('[data-view-orders]', el).forEach((button) => button.onclick = () => go('orders'));
+        $$('[data-view-inventory]', el).forEach((button) => button.onclick = () => go('inventory'));
+      }],
+      ['products', 'Wholesale catalog', async (el, me, go) => {
+        const products = (await API.call('products.mine')).filter((product) => product.type === 'B2B');
+        const categories = [...new Set(products.map((p) => p.categoryName || p.category || 'General'))];
+        const statuses = [...new Set(products.map((p) => p.status))];
+        const filters = `<select class="seller-category-filter" aria-label="Filter by category"><option value="">All categories</option>${categories.map((category) => `<option value="${esc(category)}">${esc(category)}</option>`).join('')}</select><select class="seller-status-filter" aria-label="Filter by status"><option value="">All statuses</option>${statuses.map((status) => `<option value="${esc(status)}">${esc(status)}</option>`).join('')}</select><button class="btn" id="np">Create product</button>`;
+        el.innerHTML = sellerToolbar('Wholesale catalog', 'Search products', filters) + tbl(['ID', 'Product', 'Category', 'Price', 'Seller', 'Status', 'Action'], products.map((p, index) => [`#${73423 + index}`, `<div class="flex"><span class="seller-product-placeholder" aria-hidden="true">▦</span>${esc(p.title)}</div>`, esc(p.categoryName || p.category || 'General'), U.price(p), esc(me.storeName || me.name), U.pill(p.status), p.status === 'approved' ? `<a class="btn sm ghost" href="pages/product-details.html?id=${encodeURIComponent(p.id)}">View</a> <a class="btn sm" href="pages/advertising.html">Advertise</a>` : '—']), 'No wholesale listings yet');
+        $('#np', el).onclick = () => productForm(el, go);
+        sellerSearch(el);
+      }],
+      ['orders', 'Orders', async (el) => { const o = (await API.call('orders.list')).filter((order) => order.market === 'INTL'); el.innerHTML = '<h3 style="font-size:20px;margin-bottom:12px">B2B orders</h3>' + tbl(orderCols('seller'), o.map((x) => [esc(x.no), x.market, esc(x.customerName) + '<br><small class="muted">' + esc(x.address?.city || '—') + '</small>', API.money(x.total, x.currency), U.pill(x.status), U.pill(x.payment?.status || 'unknown') + '<br><small>' + esc(x.payment?.method || '—') + '</small>', U.day(x.createdAt), x.status === 'processing' ? `<button class="btn sm ok" data-d="${esc(x.id)}">Mark delivered</button>` : x.status === 'awaiting_payment' ? '<small class="muted">Waiting for verified payment</small>' : '']), 'No B2B orders yet'); $$('[data-d]', el).forEach((b) => (b.onclick = async () => { try { await API.call('orders.deliver', { id: b.dataset.d }); U.toast('Marked delivered', 'ok'); S.go('orders'); } catch (e) { U.toast(e.message, 'bad'); } })); }],
       ['inquiries', 'Customer inquiries', inquiryTab('seller')],
       ['conversations', 'Conversations', (el, me, go, sel) => Inq.mountInbox(el, 'seller', (n) => S && S.badge('conversations', n), sel)],
       ['advertising', 'Advertising', (el) => Ads.sellerTab(el)],
-      ['payments', 'Payment records', paymentsTab(true)],
+      ['payments', 'Payment records', paymentsTab(true, 'INTL')],
+      ['drafts', 'Draft products', async (el, me) => {
+        const products = (await API.call('products.mine')).filter((p) => p.type === 'B2B' && p.status === 'draft');
+        el.innerHTML = sellerToolbar('Draft products', 'Search draft products') + tbl(['Product', 'Category', 'Price', 'Stock', 'Updated'], products.map((p) => [esc(p.title), esc(p.categoryName || p.category || 'General'), U.price(p), p.stock, U.day(p.updatedAt || p.createdAt)]), 'No draft products');
+        sellerSearch(el);
+      }],
+      ['stock', 'Stock products', async (el, me) => {
+        const products = (await API.call('products.mine')).filter((p) => p.type === 'B2B' && Number(p.stock) > 0);
+        el.innerHTML = sellerToolbar('Stock products', 'Search stock products') + tbl(['Product', 'Category', 'Price', 'Available stock', 'Status'], products.map((p) => [esc(p.title), esc(p.categoryName || p.category || 'General'), U.price(p), p.stock, U.pill(p.status)]), 'No products in stock');
+        sellerSearch(el);
+      }],
+      ['new-request', 'New order request', (el, me, go) => {
+        sellerTitle(el, 'New order request');
+        el.insertAdjacentHTML('beforeend', `<div class="card seller-info-card"><h3>Submit a product</h3><p class="muted">Create a marketplace listing for buyers to request or order. New products are reviewed before they go live.</p><button class="btn" id="sellerNewProduct">Create product</button></div>`);
+        $('#sellerNewProduct', el).onclick = () => productForm(el, go);
+      }],
+      ['reviews', 'Product reviews', (el) => U.empty(el, 'No product reviews yet', 'Buyer reviews will appear here when the marketplace review service is connected.')],
+      ['categories', 'Categories', async (el) => {
+        const categories = await API.call('categories.list');
+        el.innerHTML = sellerToolbar('Categories', 'Search categories') + tbl(['Category', 'Marketplace availability'], categories.map((c) => [esc(c.name), 'Marketplace category']), 'No categories are available');
+        sellerSearch(el);
+      }],
+      ['attributes', 'Attributes', (el) => U.empty(el, 'Attributes are managed by the marketplace', 'Attribute management is not available in the current seller API.')],
+      ['tags', 'Tags', (el) => U.empty(el, 'Tags are managed by the marketplace', 'Tag management is not available in the current seller API.')],
+      ['brands', 'Brands', (el) => U.empty(el, 'Brands are managed by the marketplace', 'Brand management is not available in the current seller API.')],
+      ['inventory', 'Manage inventory', async (el, me, go) => {
+        const products = (await API.call('products.mine')).filter((product) => product.type === 'B2B');
+        el.innerHTML = sellerToolbar('Manage inventory', 'Search inventory', `<select class="seller-stock-filter" aria-label="Filter inventory"><option value="">All stock</option><option value="low">Low stock (under 10)</option><option value="available">Available</option></select>`) + tbl(['Product', 'Category', 'Stock', 'Sold', 'Status', 'Action'], products.map((p) => [esc(p.title), esc(p.categoryName || p.category || 'General'), `${Number(p.stock) || 0} pcs`, '—', Number(p.stock) < 10 ? '<span class="pill bad">Low stock</span>' : U.pill(p.status), `<button class="btn sm ghost" data-inventory="${esc(p.id)}">Details</button>`]), 'No inventory to display');
+        sellerSearch(el);
+        $$('[data-inventory]', el).forEach((button) => button.onclick = () => {
+          const product = products.find((p) => p.id === button.dataset.inventory);
+          if (!product) return;
+          U.modal('Inventory details', `<div class="inventory-detail"><h3>${esc(product.title)}</h3><p><b>Available stock:</b> ${Number(product.stock) || 0}</p><p><b>Category:</b> ${esc(product.categoryName || product.category || 'General')}</p><p><b>Listing status:</b> ${esc(product.status)}</p><p class="muted">Stock updates require an inventory endpoint, which is not configured for this marketplace.</p></div>`);
+        });
+      }],
+      ['returns', 'Return & refund', async (el) => {
+        const orders = (await API.call('orders.list')).filter((order) => order.market === 'INTL');
+        const returns = orders.filter((o) => ['return_requested', 'returned', 'refunded'].includes(o.status) || ['refund_requested', 'refunded'].includes(o.payment?.refundStatus));
+        el.innerHTML = sellerToolbar('Return & refund', 'Search returns') + tbl(['Order', 'Customer', 'Amount', 'Reason', 'Payment', 'Order date'], returns.map((o) => [esc(o.no), esc(o.customerName), API.money(o.total, o.currency), 'Customer return/refund request', U.pill(o.payment?.refundStatus || o.payment?.status || 'unknown'), U.day(o.createdAt)]), 'No return or refund requests');
+        sellerSearch(el);
+      }],
+      ['abandoned', 'Abandoned cart', (el) => U.empty(el, 'No abandoned carts', 'Cart recovery data is not available in the current marketplace API.')],
+      ['transactions', 'Transactions', async (el) => {
+        const payments = (await API.call('payments.list', { market: 'INTL' }));
+        el.innerHTML = sellerToolbar('Transactions', 'Search transactions', `<select class="seller-payment-filter" aria-label="Filter transaction status"><option value="">All statuses</option><option value="success">Paid</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="refunded">Refunded</option></select>`) + tbl(['Transaction ID', 'Type', 'Amount', 'Method', 'Status', 'Date'], payments.map((p) => [esc(p.txnId), esc(p.kind), API.money(p.amount, p.currency), esc(p.method || '—'), U.pill(p.status), U.day(p.createdAt)]), 'No transactions yet');
+        sellerSearch(el);
+      }],
       ['notifications', 'Notifications', notifTab]
     ]; S = await shell(['seller'], 'Seller', tabs);
   }
@@ -80,6 +221,30 @@
   /* ---------- AUTH ---------- */
   function authPage() {
     const app = $('#app'), reg = page === 'register', next = U.qs('next'), role0 = U.qs('role') === 'seller' ? 'seller' : 'customer';
+    const artLogin = `<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="48" fill="#087f82"/><rect x="52" y="61" width="56" height="44" rx="7" fill="#fff"/><circle cx="80" cy="76" r="10" fill="#fff"/><path d="M62 104c3-14 32-14 36 0" fill="#087f82"/><circle cx="49" cy="112" r="5" fill="#ef4d55"/></svg>`;
+    const artRegister = `<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="48" fill="#087f82"/><rect x="53" y="59" width="54" height="48" rx="7" fill="#fff"/><circle cx="80" cy="78" r="11" fill="#f3b71b"/><circle cx="80" cy="75" r="5" fill="#087f82"/><circle cx="49" cy="112" r="5" fill="#ef4d55"/></svg>`;
+    app.innerHTML = `<div class="wrap"><div class="authbox ${reg ? 'auth-register' : ''}">
+      <div class="auth-brand"><a href="index.html"><span class="auth-brand-mark">$</span>MSUKASHA</a></div>
+      <div class="auth-art">${reg ? artRegister : artLogin}</div>
+      ${reg ? `<h1>Sign Up</h1><p class="auth-copy">First time on our platform? Sign up is quick and easy.</p><div class="social-login"><button class="social-btn" type="button"><span class="social-g">G</span> Google</button><button class="social-btn" type="button"><span class="social-f">f</span> Facebook</button></div><div class="auth-divider">Or</div>
+      <form id="af" novalidate><div class="row2"><div class="field"><label>Full name</label><input name="name" placeholder="Name" required></div><div class="field"><label>Email</label><input name="email" type="email" placeholder="Email" required></div></div><div class="row2"><div class="field"><label>Password</label><input name="password" type="password" placeholder="Password" required minlength="6"></div><div class="field"><label>Confirm password</label><input name="confirm" type="password" placeholder="Confirm password" required minlength="6"></div></div><div class="row2"><div class="field"><label>Phone</label><input name="phone" placeholder="Phone" required></div><div class="field"><label>Market</label><select name="market"><option value="PK">Pakistan (PKR)</option><option value="INTL">International (USD)</option></select></div></div><div id="sf"><div class="row2"><div class="field"><label>Store name</label><input name="storeName" placeholder="Store / business name"></div><div class="field"><label>Location</label><input name="location" placeholder="Location"></div></div></div><label class="auth-terms"><input type="checkbox" name="terms" required> I accept Terms and Conditions</label><button class="btn block" type="submit">Sign Up</button></form><p class="auth-switch">I already have an account <a href="pages/login.html">Sign In</a></p>` :
+      `<h1>Welcome Back</h1><p class="auth-copy">Log in with your email and password to access the seller panel.</p><div class="social-login"><button class="social-btn" type="button"><span class="social-g">G</span> Google</button><button class="social-btn" type="button"><span class="social-f">f</span> Facebook</button></div><div class="auth-divider">Or</div><form id="af" novalidate><div class="field"><label>Email</label><input name="email" type="email" placeholder="Email" required autocomplete="email"></div><div class="field"><label>Password</label><input name="password" type="password" placeholder="Password" required minlength="6" autocomplete="current-password"></div><div class="auth-options"><label><input type="checkbox" name="keep"> Keep me signed in</label><a href="pages/reset-password.html">Forgot password?</a></div><button class="btn block" type="submit">Sign In</button></form><p class="auth-switch">Don't have an account? <a href="pages/register.html?role=seller">Sign Up</a></p>`}
+    </div></div>`;
+    const f = $('#af');
+    f.onsubmit = async (e) => {
+      e.preventDefault(); if (!U.validate(f)) return;
+      if (reg && f.confirm.value !== f.password.value) return U.toast('Passwords do not match.', 'bad');
+      if (reg && f.terms && !f.terms.checked) return U.toast('Please accept the Terms and Conditions.', 'bad');
+      await U.busy($('button[type=submit]', f), async () => { try {
+        const body = { email: f.email.value, password: f.password.value };
+        if (reg) Object.assign(body, { name: f.name.value, phone: f.phone.value, market: f.market.value, role: role0, storeName: f.storeName.value, location: f.location.value });
+        const r = await API.call(reg ? 'auth.register' : 'auth.login', body);
+        U.toast('Welcome, ' + r.user.name + '!', 'ok');
+        const safeNext = next && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(next) ? next : null;
+        setTimeout(() => (location.href = safeNext || U.home(r.user)), 500);
+      } catch (er) { U.toast(er.message, 'bad'); } });
+    };
+    return;
     app.innerHTML = `<div class="wrap"><div class="authbox"><h1>${reg ? 'Create your account' : 'Welcome back'}</h1><p class="muted" style="margin-bottom:16px">${reg ? 'Join MSUKASHA to buy and sell.' : 'Log in to continue.'}</p>
     <form id="af" novalidate>${reg ? `<div class="seg" style="margin-bottom:14px"><button type="button" data-r="customer">I want to buy</button><button type="button" data-r="seller">I want to sell</button></div><div class="field"><label>Full name</label><input name="name" required></div>` : ''}
     <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>${reg ? '<div class="row2"><div class="field"><label>Phone</label><input name="phone" required></div><div class="field"><label>Market</label><select name="market"><option value="PK">Pakistan (PKR)</option><option value="INTL">International (USD)</option></select></div></div><div id="sf" class="hide"><div class="field"><label>Store / business name</label><input name="storeName"></div><div class="field"><label>Location</label><input name="location"></div></div>' : ''}
@@ -87,8 +252,8 @@
     <button class="btn block" type="submit">${reg ? 'Create account' : 'Log in'}</button></form>
     <p class="muted mt" style="text-align:center">${reg ? 'Already registered? <a href="pages/login.html" style="color:var(--orange)">Log in</a>' : 'New here? <a href="pages/register.html" style="color:var(--orange)">Create an account</a> · <a href="pages/register.html?role=seller" style="color:var(--orange)">Become a seller</a>'}</p>
     ${!reg && window.MSUKASHA_CONFIG.mode === 'demo' ? '<div class="note info">Demo logins: customer@demo.com / customer123 · seller1@demo.com / seller123 · admin@msukasha.com / admin123</div>' : ''}</div></div>`;
-    let role = role0; const f = $('#af'), sync = () => { if (!reg) return; $$('.seg button', f).forEach((b) => b.classList.toggle('on', b.dataset.r === role)); $('#sf').classList.toggle('hide', role !== 'seller'); }; if (reg) { $$('.seg button', f).forEach((b) => (b.onclick = () => { role = b.dataset.r; sync(); })); sync(); }
-    f.onsubmit = async (e) => { e.preventDefault(); if (!U.validate(f)) return; await U.busy($('button[type=submit]', f), async () => { try { const body = { email: f.email.value, password: f.password.value }; if (reg) Object.assign(body, { name: f.name.value, phone: f.phone.value, market: f.market.value, role, storeName: f.storeName.value, location: f.location.value }); const r = await API.call(reg ? 'auth.register' : 'auth.login', body); U.toast('Welcome, ' + r.user.name + '!', 'ok'); setTimeout(() => (location.href = next && !/^https?:|^\/\//.test(next) ? next : U.home(r.user)), 500); } catch (er) { U.toast(er.message, 'bad'); } }); };
+    let role = role0; const oldF = $('#af'), sync = () => { if (!reg) return; $$('.seg button', oldF).forEach((b) => b.classList.toggle('on', b.dataset.r === role)); $('#sf').classList.toggle('hide', role !== 'seller'); }; if (reg) { $$('.seg button', oldF).forEach((b) => (b.onclick = () => { role = b.dataset.r; sync(); })); sync(); }
+    oldF.onsubmit = async (e) => { e.preventDefault(); if (!U.validate(oldF)) return; await U.busy($('button[type=submit]', oldF), async () => { try { const body = { email: oldF.email.value, password: oldF.password.value }; if (reg) Object.assign(body, { name: oldF.name.value, phone: oldF.phone.value, market: oldF.market.value, role, storeName: oldF.storeName.value, location: oldF.location.value }); const r = await API.call(reg ? 'auth.register' : 'auth.login', body); U.toast('Welcome, ' + r.user.name + '!', 'ok'); setTimeout(() => (location.href = next && !/^https?:|^\/\//.test(next) ? next : U.home(r.user)), 500); } catch (er) { U.toast(er.message, 'bad'); } }); };
   }
   ({ 'customer-dash': customer, 'seller-dash': seller, 'admin-dash': admin, login: authPage, register: authPage }[page] || (() => {}))();
 })();
