@@ -1,20 +1,43 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Seller Portal — MSUKASHA</title>
-  <meta name="description" content="Manage your MSUKASHA seller account, products, inventory, orders, and payments.">
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSUKASHA | Global Seller Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
 </head>
-<body data-page="seller-dash">
-  <main id="app"></main>
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/inquiries.js"></script>
-  <script src="js/payments.js"></script>
-  <script src="js/advertising.js"></script>
-  <script src="js/dashboard.js"></script>
-</body>
-</html>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><span class="brand-mark">M</span><span>MSU<span class="orange">KASHA</span><small>GLOBAL SELLER CENTER</small></span></div>
+  <div class="side-label">WORKSPACE</div>
+  <nav id="nav">
+    <button class="nav-item active" data-page="dashboard">▦ <span>Dashboard</span></button>
+    <div class="side-label">SELLING</div>
+    <button class="nav-item" data-page="products">▣ <span>Manage Products</span></button>
+    <button class="nav-item" data-page="add-product">＋ <span>Add New Product</span></button>
+    <button class="nav-item" data-page="orders">▤ <span>Orders</span></button>
+    <button class="nav-item" data-page="inquiries">✉ <span>RFQs & Inquiries</span><i class="nav-dot"></i></button>
+    <div class="side-label">BUSINESS</div>
+    <button class="nav-item" data-page="company">▧ <span>Company Profile</span></button>
+    <button class="nav-item" data-page="store">▤ <span>Global Store</span></button>
+    <button class="nav-item" data-page="customers">♙ <span>Business Customers</span></button>
+    <button class="nav-item" data-page="analytics">◷ <span>Reports & Analytics</span></button>
+    <button class="nav-item" data-page="finance">＄ <span>Finance</span></button>
+    <button class="nav-item" data-page="advertising">◇ <span>Advertising</span></button>
+    <div class="side-label">PREFERENCES</div>
+    <button class="nav-item" data-page="inbox">▱ <span>Inbox</span></button>
+    <button class="nav-item" data-page="settings">⚙ <span>Settings</span></button>
+    <button class="nav-item" data-page="support">♡ <span>Help & Support</span></button>
+  </nav>
+  <div class="help-card"><div class="help-icon">✦</div><b>Need a hand?</b><p>Our seller support team is here to help you grow.</p><button onclick="showToast('Support center will be connected soon')">Contact support ↗</button></div>
+  <div class="sidebar-foot">© 2026 MSUKASHA</div>
+</aside>
+<main class="main">
+<header class="topbar"><button class="mobile-menu" id="menuBtn">☰</button><div class="crumb">Seller Center <span>/</span> <b id="crumb">Dashboard</b></div><div class="top-actions"><div class="search">⌕ <input id="globalSearch" placeholder="Search anything..."></div><button class="icon-btn" title="Notifications">♧<i></i></button><div class="profile"><div class="avatar">MA</div><div><b id="sellerName">Majid Ali</b><small>Global Seller</small></div><span>⌄</span></div></div></header>
+<section class="content" id="content"></section>
+</main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="js/config.js"></script><script src="js/app.js"></script>
+</body></html>
